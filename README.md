@@ -1,50 +1,135 @@
-# Welcome to your Expo app 👋
+# 社員名簿アプリ (Employee Directory) 📱
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+React Native (Expo) の基礎を習得するためのハンズオン課題プロジェクトです。
+このプロジェクトを通して、レイアウト構築、リスト表示、画面遷移、そしてユーザーインタラクションの実装方法を学びます。
 
-## Get started
+## 🏁 ゴール
 
-1. Install dependencies
+以下の機能を持つ「社員名簿アプリ」を完成させてください。
 
-   ```bash
-   npm install
-   ```
+1.  **社員一覧画面**: スクロール可能なリスト表示、名前検索機能。
+2.  **社員詳細画面**: リストをタップして遷移、社員情報の表示、アクションボタン。
 
-2. Start the app
+---
 
-   ```bash
-   npx expo start
-   ```
+## 🛠 セットアップ
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+### 1. プロジェクトの起動
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+### 2. 必要なライブラリの確認
 
-## Learn more
+このプロジェクトでは以下のライブラリを使用します（インストール済み）。
 
-To learn more about developing your project with Expo, look at the following resources:
+- **expo-router**: ファイルベースのルーティング（画面遷移）
+- **react-native-safe-area-context**: ノッチ対応（安全な領域の計算）
+- **@expo/vector-icons**: アイコンセット（Ionicons など）
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+---
 
-## Join the community
+## 📝 課題 (Missions)
 
-Join our community of developers creating universal apps.
+### Mission 1: データの準備と表示
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+まずは、ダミーデータを画面に表示することから始めましょう。
+
+- `data/employees.ts` を作成し、ダミーデータ配列 (`EMPLOYEES`) を定義してください。
+- `app/(tabs)/index.tsx` を編集し、データが表示されるようにしてください。
+
+💡 **Hint**:
+データの表示には map 関数ではなく、`<FlatList />` コンポーネントを使用してください。大量のデータでもパフォーマンスが落ちないのが特徴です。
+
+### Mission 2: レイアウトとスタイリング (Flexbox)
+
+一覧画面の各アイテム（行）を美しく整えます。
+
+- **横並びレイアウト**: 左側に「名前と役職」、右側に「＞ (アイコン)」を配置してください。
+- **影をつける**: iOS/Android それぞれに対応した影をつけて、カードのように浮かび上がらせてください。
+
+💡 **Hint**:
+
+- 横並びにするには？ → `flexDirection: 'row'`
+- 両端に配置するには？ → `justifyContent: 'space-between'`
+- 影 (iOS) → `shadowColor`, `shadowOffset`, `shadowOpacity`, `shadowRadius`
+- 影 (Android) → `elevation`
+
+### Mission 3: 安全な領域 (Safe Area) の確保
+
+ヘッダーのデザインを実装します。
+
+- 画面上部のヘッダー背景色を、ステータスバー（時計などのエリア）の裏側まで伸ばしてください。
+- ただし、文字（「社員一覧」）はステータスバーに被らないように配置してください。
+
+💡 **Hint**:
+`<SafeAreaView>` で囲むと背景色が途切れてしまう場合があります。`useSafeAreaInsets()` フックを使って `paddingTop` を手動で制御する方法（インセット方式）を試してみましょう。
+
+### Mission 4: 詳細画面への遷移
+
+リストをタップした際に、詳細画面へ遷移させます。
+
+- `app/employee/[id].tsx` ファイルを作成してください（動的ルーティング）。
+- 一覧画面でアイテムをタップ (`TouchableOpacity`) したら、その社員の id を持って遷移するようにしてください。
+- 詳細画面で、受け取った id を元にデータを検索し、表示してください。
+
+💡 **Hint**:
+
+- 遷移させる → `router.push('/employee/123')`
+- パラメータを受け取る → `const { id } = useLocalSearchParams()`
+- 配列から探す → `EMPLOYEES.find(...)`
+
+### Mission 5: 検索機能の実装 (Advanced)
+
+一覧画面に検索バーを追加し、名前でフィルタリングできるようにしてください。
+
+- `TextInput` を配置し、入力値を State で管理してください。
+- 入力値が変わるたびにリストの中身がリアルタイムで絞り込まれるようにしてください。
+
+💡 **Hint**:
+パフォーマンスを意識して、フィルタリング処理には `useMemo` を使うと良いでしょう。また、検索結果が 0 件の時は `ListEmptyComponent` を使ってメッセージを表示しましょう。
+
+---
+
+## 📚 技術ガイド (Cheatsheet)
+
+実装に詰まったらここを参考にしてください。
+
+### よく使うコンポーネント
+
+| 名前                 | Web での類似 | 説明                                                      |
+| -------------------- | ------------ | --------------------------------------------------------- |
+| `<View>`             | `div`        | レイアウトの基本箱。`display: flex` が標準装備。          |
+| `<Text>`             | `span`/`p`   | 文字は必ずこれで囲む必要があります。                      |
+| `<TouchableOpacity>` | `button`     | タップ可能な領域を作ります。                              |
+| `<FlatList>`         | `ul`+`li`    | 高性能なスクロールリスト。`data` と `renderItem` が必須。 |
+
+### Flexbox のメンタルモデル
+
+React Native の Flexbox は、デフォルトの向きが **縦 (column)** です。
+
+- **縦に並べたい時**: そのまま書く。
+- **横に並べたい時**: `flexDirection: 'row'` を指定する。
+- **余白を埋め尽くしたい時**: `flex: 1` を指定する（超重要）。
+
+### アイコンの使い方
+
+```javascript
+import { Ionicons } from "@expo/vector-icons";
+
+<Ionicons name="search" size={20} color="gray" />;
+```
+
+---
+
+## ✅ 完成チェックリスト
+
+- [ ] iOS シミュレーターのノッチ（カメラ部分）に文字が被っていないか？
+- [ ] リストをスクロールしても、ヘッダーは固定されているか？
+- [ ] 検索ボックスに文字を入れると、即座にリストが絞り込まれるか？
+- [ ] 詳細画面からヘッダーの「社員一覧」ボタンで一覧に戻れるか？
+- [ ] 「連絡する」ボタンを押すと、OS 標準のアラートが出るか？
+
+Good Luck! 🚀

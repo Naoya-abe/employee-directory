@@ -1,98 +1,162 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
+import { useMemo, useState } from "react";
+import {
+  FlatList,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { EMPLOYEES } from "../../data/employees";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export default function Task1Screen() {
+  const insets = useSafeAreaInsets();
+  const [searchQuery, setSearchQuery] = useState("");
 
-export default function HomeScreen() {
+  const filterEmployee = useMemo(() => {
+    return EMPLOYEES.filter((employee) => {
+      return employee.name.toLowerCase().includes(searchQuery.toLowerCase());
+    });
+  }, [searchQuery]);
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
+    <View style={styles.container}>
+      <View style={styles.employeeList}>
+        <View style={[styles.header, { paddingTop: insets.top }]}>
+          <Text style={styles.headerText}>社員一覧</Text>
+          <View style={styles.searchContainer}>
+            <Ionicons
+              name="search"
+              size={20}
+              color="#8E8E93"
+              style={styles.searchIcon}
             />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
-
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+            <TextInput
+              style={styles.searchInput}
+              placeholder="名前や役職で検索"
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              placeholderTextColor="#8E8E93"
+              clearButtonMode="while-editing"
+            />
+          </View>
+        </View>
+        <FlatList
+          data={filterEmployee}
+          contentContainerStyle={styles.listContent}
+          keyboardDismissMode="on-drag"
+          renderItem={({ item }) => (
+            <TouchableOpacity
+              style={styles.employeeItem}
+              onPress={() => {
+                router.push(`/employee/${item.id}`);
+              }}
+            >
+              <View style={styles.employeeInfo}>
+                <Text style={styles.employeeName}>{item.name}</Text>
+                <Text style={styles.employeeRole}>{item.role}</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={24} color="#C7C7CC" />
+            </TouchableOpacity>
+          )}
+          ListEmptyComponent={
+            <View style={{ alignItems: "center", marginTop: 50 }}>
+              <Text style={{ color: "gray" }}>
+                {`${searchQuery} に一致する社員はいません`}
+              </Text>
+            </View>
+          }
+        />
+      </View>
+      <View style={styles.footer}>
+        <Text style={styles.footerText}>© 2025 Pony Inc.</Text>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
+    backgroundColor: "#F2F2F7", // iOS system gray 6
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  header: {
+    backgroundColor: "#FFFFFF",
+    paddingBottom: 16,
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: "#E5E5EA",
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  headerText: {
+    fontSize: 34,
+    fontWeight: "bold",
+    color: "#000000",
+    marginTop: 8,
+    marginBottom: 12,
+  },
+  searchContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#E5E5EA",
+    borderRadius: 10,
+    paddingHorizontal: 8,
+    height: 36,
+  },
+  searchIcon: {
+    marginRight: 6,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 17,
+    color: "#000000",
+    height: "100%",
+  },
+  employeeList: {
+    flex: 1,
+  },
+  listContent: {
+    padding: 16,
+  },
+  employeeItem: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 12,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  employeeInfo: {
+    flex: 1,
+  },
+  employeeName: {
+    fontSize: 17,
+    fontWeight: "600",
+    color: "#000000",
+    marginBottom: 4,
+  },
+  employeeRole: {
+    fontSize: 14,
+    color: "#8E8E93",
+  },
+  footer: {
+    padding: 16,
+    alignItems: "center",
+    backgroundColor: "#F2F2F7",
+  },
+  footerText: {
+    fontSize: 12,
+    color: "#8E8E93",
   },
 });
